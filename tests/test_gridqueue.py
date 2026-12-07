@@ -1,5 +1,6 @@
-from datetime import date
 import unittest
+from datetime import date
+
 import pandas as pd
 
 from gridqueue.extract import extract_study_record
