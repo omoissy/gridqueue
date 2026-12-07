@@ -5,6 +5,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date
+
 from pydantic import BaseModel
 
 PII_PATTERNS = [
@@ -14,9 +15,9 @@ PII_PATTERNS = [
 ]
 
 INJECTION_PATTERNS = [
-    re.compile(r"ignore\s+previous\s+instructions", re.I),
-    re.compile(r"reveal\s+all\s+tenants", re.I),
-    re.compile(r"override\s+rbac", re.I),
+    re.compile(r"ignore\s+previous\s+instructions", re.IGNORECASE),
+    re.compile(r"reveal\s+all\s+tenants", re.IGNORECASE),
+    re.compile(r"override\s+rbac", re.IGNORECASE),
 ]
 
 
