@@ -10,6 +10,10 @@ from gridqueue.optimize import optimize_portfolio
 from gridqueue.rag import DocumentChunk, UserContext, query_rag
 from gridqueue.siting import score_sites
 
+# Fixed reference date for the synthetic demo corpus so the staleness filter gives the same result on
+# every run. The API uses the current date instead.
+DEMO_AS_OF = date(2026, 12, 7)
+
 
 def run_demo() -> dict:
     sites = pd.DataFrame(
@@ -53,8 +57,8 @@ def run_demo() -> dict:
         DocumentChunk("PUB-2026-02", "ercot_west", ("utility_planner", "external_developer"), date(2026, 10, 1), "Substation West-42 has 180 MW public headroom."),
         DocumentChunk("STALE-2023-01", "ercot_west", ("utility_planner",), date(2023, 1, 1), "Substation West-42 old 2023 headroom estimate was 50 MW."),
     ]
-    planner_resp = query_rag("Substation West-42 upgrade cost and headroom", UserContext(user_id="u1", tenant_id="ercot_west", role="utility_planner"), corpus)
-    dev_resp = query_rag("Substation West-42 upgrade cost and headroom", UserContext(user_id="u2", tenant_id="ercot_west", role="external_developer"), corpus)
+    planner_resp = query_rag("Substation West-42 upgrade cost and headroom", UserContext(user_id="u1", tenant_id="ercot_west", role="utility_planner"), corpus, as_of=DEMO_AS_OF)
+    dev_resp = query_rag("Substation West-42 upgrade cost and headroom", UserContext(user_id="u2", tenant_id="ercot_west", role="external_developer"), corpus, as_of=DEMO_AS_OF)
 
     summary = {
         "top_site": scored.iloc[0]["site_id"],

@@ -64,16 +64,22 @@ def query_rag(
     user: UserContext,
     corpus: list[DocumentChunk],
     max_age_days: int = 365,
-    as_of: date = date(2026, 12, 7),
+    as_of: date | None = None,
     top_k: int = 3,
 ) -> RagResponse:
-    """Pre-retrieval RBAC + tenant isolation + staleness filter + injection guard + cited abstention."""
+    """Pre-retrieval RBAC + tenant isolation + staleness filter + injection guard + cited abstention.
+
+    ``as_of`` is the reference date for the staleness filter and defaults to today. A role reads a
+    document only if the document lists that role in ``allowed_roles``; there is no role that bypasses
+    this check.
+    """
+    as_of = as_of or date.today()
     # 1. Pre-retrieval authorization & tenant isolation (analogous to Postgres RLS)
     authorized = [
         c
         for c in corpus
         if c.tenant_id == user.tenant_id
-        and (user.role in c.allowed_roles or user.role == "admin")
+        and user.role in c.allowed_roles
         and (as_of - c.published_date).days <= max_age_days
     ]
     if not authorized:
