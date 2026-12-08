@@ -1,0 +1,8 @@
+# Extends the default gitleaks rules. The only exception is the placeholder JWT_SECRET value that an
+# earlier version of .env.example contained; it was never a real key.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholder value from earlier .env.example history"
+stopwords = ["change-me-in-production"]
